@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { t } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import type { DetailLayout } from '../hooks/useDetailLayout';
 import { FOCUS_RING_FLUSH, FOCUS_RING_INSET } from '@/shared/ui';
 
@@ -100,7 +101,10 @@ export function DetailPanel({ layout, panelRef, hasSelection, children }: Detail
           aria-expanded={!collapsed}
           aria-label={toggleLabel}
           title={toggleLabel}
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={() => {
+            trackEvent('detail_panel_toggle', { state: collapsed ? 'expanded' : 'collapsed' });
+            setCollapsed(!collapsed);
+          }}
           className={
             collapsed
               ? `flex h-full w-full flex-col items-center gap-3 pt-3 text-slate-600 hover:bg-slate-200 hover:text-slate-900 ${FOCUS_RING_INSET} dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100`

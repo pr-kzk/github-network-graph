@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { trackEvent } from '@/shared/telemetry';
+import { trackEvent, type CopyTarget } from '@/shared/telemetry';
 import type { RowHandlers } from '../components/CommitRow';
 import type { ViewCommit } from '../lib/transform.types';
 import { useCommitContextMenu } from './useCommitContextMenu';
@@ -10,7 +10,7 @@ type UseGraphPopupsArgs = {
   owner: string;
   repo: string;
   onSelectSha: (sha: string) => void;
-  onCopy: (text: string) => void;
+  onCopy: (text: string, target: CopyTarget) => void;
   onCopyLink: (sha: string) => void;
   onSelectRow: (sha: string) => void;
 };

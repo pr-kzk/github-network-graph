@@ -71,6 +71,7 @@ export function useCommitDetailExtra(args: UseCommitDetailExtraArgs): UseCommitD
   }, [owner, repo, authorOwner, authorRepo, sha, attempt]);
 
   const retry = useCallback(() => {
+    trackEvent('retry', { target: 'commit_detail' });
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
   }, []);

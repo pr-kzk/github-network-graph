@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '@/shared/i18n';
 import { isSameRepo } from '@/shared/storage';
+import { trackEvent } from '@/shared/telemetry';
 import {
   FOCUS_RING,
   FOCUS_RING_FLUSH,
@@ -86,6 +87,7 @@ export function RepoSwitcher({ owner, repo, onSwitch }: RepoSwitcherProps) {
     }
     const parsed = parseRepoFromInput(value);
     if (!parsed) {
+      trackEvent('repo_input_error', { from: 'switcher' });
       setError(true);
       return;
     }
@@ -189,6 +191,7 @@ export function RepoSwitcher({ owner, repo, onSwitch }: RepoSwitcherProps) {
             rel="noreferrer"
             aria-label={t('graph_repo_open_github')}
             title={t('graph_repo_open_github')}
+            onClick={() => trackEvent('github_open', { target: 'repo' })}
             className={`rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-800 ${FOCUS_RING_FLUSH} dark:hover:bg-slate-800 dark:hover:text-slate-100`}
           >
             <svg

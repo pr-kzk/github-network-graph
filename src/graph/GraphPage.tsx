@@ -27,6 +27,7 @@ import { useGraphSelection } from './hooks/useGraphSelection';
 import { useGraphUrlState } from './hooks/useGraphUrlState';
 import { useJumpFeedback } from './hooks/useJumpFeedback';
 import { useToast } from './hooks/useToast';
+import { useTrackedSelection } from './hooks/useTrackedSelection';
 import { selectGraphScreen } from './lib/graphScreen';
 import type { GraphUrlState } from './lib/graphUrlState';
 import { describeJumpTarget } from './lib/jumpTarget';
@@ -96,13 +97,17 @@ export function GraphPage({
     setRefreshKey((k) => k + 1);
   }, []);
 
-  const handleSelectCommit = useCallback(
-    (sha: string) => {
-      setSelectedSha(sha);
-      trackEvent('commit_select');
-    },
-    [setSelectedSha],
-  );
+  const handleRetry = useCallback(() => {
+    trackEvent('retry', { target: 'graph' });
+    setRefreshKey((k) => k + 1);
+  }, []);
+
+  const handleLoadOlder = useCallback(() => {
+    trackEvent('load_older');
+    loadMore();
+  }, [loadMore]);
+
+  const selectVia = useTrackedSelection(setSelectedSha);
 
   const switchRepo = useCallback(
     (o: string, r: string) => {
@@ -121,7 +126,16 @@ export function GraphPage({
     [switchRepo],
   );
 
+  const handlePromptSubmit = useCallback(
+    (o: string, r: string) => {
+      trackEvent('graph_open', { source: 'prompt' });
+      switchRepo(o, r);
+    },
+    [switchRepo],
+  );
+
   const handleCancelSeek = useCallback(() => {
+    trackEvent('seek_cancel');
     cancelSeek();
     setSelectedSha(null);
   }, [cancelSeek, setSelectedSha]);
@@ -145,8 +159,7 @@ export function GraphPage({
   const copy = useCopyToClipboard(showToast);
   const copyLink = useCallback(
     (sha: string) => {
-      trackEvent('link_copy');
-      void copy(linkTo(sha));
+      void copy(linkTo(sha), 'link');
     },
     [copy, linkTo],
   );
@@ -155,10 +168,10 @@ export function GraphPage({
     commitBySha,
     owner,
     repo,
-    onSelectSha: setSelectedSha,
+    onSelectSha: selectVia.context_menu,
     onCopy: copy,
     onCopyLink: copyLink,
-    onSelectRow: handleSelectCommit,
+    onSelectRow: selectVia.row,
   });
   const { showShortcuts } = popups;
 
@@ -167,7 +180,7 @@ export function GraphPage({
     commits: viewCommits,
     commitBySha,
     selectedSha,
-    onSelect: setSelectedSha,
+    onSelect: selectVia.search,
   });
 
   useGraphKeyboard({
@@ -175,7 +188,7 @@ export function GraphPage({
     commitBySha,
     childrenBySha,
     selectedSha,
-    onSelect: setSelectedSha,
+    onSelect: selectVia.keyboard,
     onFocusDetail: () => {
       detailLayout.reveal();
       detailRef.current?.focus();
@@ -203,10 +216,10 @@ export function GraphPage({
             forkBranches: ready.view.forkBranches,
             selectedSha,
             busy: seek !== null,
-            onSelect: setSelectedSha,
+            onSelect: selectVia.branch_menu,
           }
         : null,
-    [ready, selectedSha, seek, setSelectedSha],
+    [ready, selectedSha, seek, selectVia],
   );
 
   return (
@@ -232,7 +245,7 @@ export function GraphPage({
                 inputRef: searchInputRef,
                 onQueryChange: search.setQuery,
                 onStep: search.step,
-                onLoadOlder: loadMore,
+                onLoadOlder: handleLoadOlder,
               }
             : null
         }
@@ -241,7 +254,7 @@ export function GraphPage({
       <div className="flex min-h-0 flex-1">
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           {!owner || !repo ? (
-            <RepoPrompt onSubmit={switchRepo} />
+            <RepoPrompt onSubmit={handlePromptSubmit} />
           ) : loading ? (
             <GraphSkeleton pendingNotice={pendingNotice} retry={retry} />
           ) : ready ? (
@@ -279,7 +292,7 @@ export function GraphPage({
               message={state.message}
               owner={owner}
               repo={repo}
-              onRetry={handleRefresh}
+              onRetry={handleRetry}
             />
           ) : null}
         </div>
@@ -292,7 +305,7 @@ export function GraphPage({
             containingRefs={containingRefs}
             onCopy={copy}
             onCopyLink={copyLink}
-            onSelectSha={setSelectedSha}
+            onSelectSha={selectVia.detail}
           />
         </DetailPanel>
       </div>

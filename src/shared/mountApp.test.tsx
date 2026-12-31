@@ -1,7 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
+import { trackEvent as aptabaseTrackEvent } from '@aptabase/web';
+import { useEffect } from 'react';
 import { mountApp } from './mountApp';
+import { resetTelemetryForTest, trackEvent } from './telemetry';
 import { useLocalValue } from './useLocalValue';
+
+vi.mock('@aptabase/web', () => ({
+  init: vi.fn<() => void>(),
+  trackEvent: vi.fn<typeof aptabaseTrackEvent>(() => Promise.resolve()),
+}));
+
+function EventOnMount() {
+  useEffect(() => trackEvent('graph_refresh'), []);
+  return null;
+}
 
 function ModeProbe() {
   return <p>mode:{useLocalValue('graphPrefs').mode}</p>;
@@ -44,6 +57,18 @@ describe('mountApp', () => {
     await mountApp(<ModeProbe />);
 
     await waitFor(() => expect(document.documentElement.lang).toBe('ja'));
+  });
+
+  it('sends events fired by the first render', async () => {
+    vi.stubEnv('VITE_APTABASE_APP_KEY', 'A-US-0000000000');
+
+    await mountApp(<EventOnMount />);
+
+    await waitFor(() =>
+      expect(aptabaseTrackEvent).toHaveBeenCalledWith('graph_refresh', undefined),
+    );
+    resetTelemetryForTest();
+    vi.unstubAllEnvs();
   });
 
   it('still renders with defaults when storage cannot be read', async () => {

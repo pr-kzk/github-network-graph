@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '@/shared/i18n';
 import { type GraphMode, type Theme, localStore } from '@/shared/storage';
-import { isTelemetryConfigured, setTelemetryEnabled } from '@/shared/telemetry';
+import { isTelemetryConfigured, setTelemetryEnabled, trackEvent } from '@/shared/telemetry';
 import { useLocalValue } from '@/shared/useLocalValue';
 import { useRestartableTimeout } from '@/shared/useRestartableTimeout';
 import { useTheme } from '@/shared/useTheme';
@@ -78,7 +78,10 @@ export function Options() {
         legend={t('options_mode_legend')}
         options={MODE_OPTIONS}
         value={prefs.mode}
-        onChange={(mode) => savePrefs({ mode })}
+        onChange={(mode) => {
+          trackEvent('mode_change', { mode, from: 'options' });
+          return savePrefs({ mode });
+        }}
       />
 
       <RadioSection
@@ -88,7 +91,10 @@ export function Options() {
         legend={t('options_theme_legend')}
         options={THEME_OPTIONS}
         value={prefs.theme}
-        onChange={(theme) => savePrefs({ theme })}
+        onChange={(theme) => {
+          trackEvent('theme_change', { theme });
+          return savePrefs({ theme });
+        }}
       />
 
       {isTelemetryConfigured() && (

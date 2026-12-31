@@ -1,4 +1,5 @@
 import { useCallback, useRef, type Dispatch, type MutableRefObject } from 'react';
+import { trackEvent } from '@/shared/telemetry';
 import { CHUNK_PAGE_SIZE, type createGithubNetworkClient } from '../lib/networkApi';
 import type { GraphDataAction, RawState } from './graphDataReducer';
 import { pageOptions, reportGraphError } from './graphDataRequests';
@@ -27,6 +28,7 @@ export function useSeek({ client, owner, repo, rawRef, session, dispatch }: UseS
       const signal = session.signal();
       const superseded = () => session.generation() !== startedIn || seekRun.current !== run;
       dispatch({ type: 'seek/start' });
+      trackEvent('seek_start');
 
       void (async () => {
         let nextEnd = r.nextEnd;
@@ -54,7 +56,7 @@ export function useSeek({ client, owner, repo, rawRef, session, dispatch }: UseS
           dispatch({ type: 'seek/end' });
         } catch (err: unknown) {
           if (superseded()) return;
-          dispatch({ type: 'seek/end', error: reportGraphError(err, 'older') });
+          dispatch({ type: 'seek/end', error: reportGraphError(err, 'seek') });
         }
       })();
     },

@@ -4,6 +4,7 @@ import type { ContainingRef } from '../../lib/containingRefs';
 import type { ViewCommit } from '../../lib/transform.types';
 import { formatFullDate } from '@/shared/format';
 import { t } from '@/shared/i18n';
+import type { CopyTarget } from '@/shared/telemetry';
 import { AuthorAvatar } from '../AuthorAvatar';
 import { AuthorLabel } from '../AuthorLabel';
 import { ChangesSection } from './ChangesSection';
@@ -17,7 +18,7 @@ export type CommitDetailProps = {
   repo: string;
   childrenShas: string[];
   containingRefs: ContainingRef[];
-  onCopy: (text: string) => void;
+  onCopy: (text: string, target: CopyTarget) => void;
   onCopyLink: (sha: string) => void;
   onSelectSha: (sha: string) => void;
 };

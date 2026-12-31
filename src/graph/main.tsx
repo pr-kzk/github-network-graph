@@ -1,14 +1,20 @@
 import { GraphPage } from './GraphPage';
-import { parseGraphUrlState } from './lib/graphUrlState';
+import { parseGraphOpenSource, parseGraphUrlState } from './lib/graphUrlState';
 import { mountApp } from '@/shared/mountApp';
+import { trackEvent } from '@/shared/telemetry';
 import '@/styles/globals.css';
 
-const params = new URLSearchParams(window.location.search);
+const { search } = window.location;
+const params = new URLSearchParams(search);
+const owner = params.get('owner') ?? '';
+const repo = params.get('repo') ?? '';
 
 void mountApp(
   <GraphPage
-    initialOwner={params.get('owner') ?? ''}
-    initialRepo={params.get('repo') ?? ''}
-    initialUrlState={parseGraphUrlState(window.location.search)}
+    initialOwner={owner}
+    initialRepo={repo}
+    initialUrlState={parseGraphUrlState(search)}
   />,
-);
+).then(() => {
+  if (owner && repo) trackEvent('graph_open', { source: parseGraphOpenSource(search) });
+});

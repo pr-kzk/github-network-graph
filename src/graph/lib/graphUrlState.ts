@@ -1,4 +1,5 @@
 import { type GraphMode, isGraphMode } from '@/shared/storage';
+import { type GraphOpenSource, isPopupSource } from '@/shared/telemetry';
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
@@ -24,6 +25,11 @@ export function parseGraphUrlState(search: string): GraphUrlState {
   };
 }
 
+export function parseGraphOpenSource(search: string): GraphOpenSource {
+  const source = new URLSearchParams(search).get('source');
+  return isPopupSource(source) ? source : 'direct';
+}
+
 export function buildGraphUrl(href: string, { owner, repo, sha, mode }: GraphUrlTarget): string {
   const url = new URL(href);
   const hasRepo = owner !== '' && repo !== '';
@@ -31,6 +37,7 @@ export function buildGraphUrl(href: string, { owner, repo, sha, mode }: GraphUrl
   setOrDelete(url.searchParams, 'repo', repo);
   setOrDelete(url.searchParams, 'sha', hasRepo ? sha : null);
   setOrDelete(url.searchParams, 'mode', hasRepo ? mode : null);
+  url.searchParams.delete('source');
   return url.toString();
 }
 

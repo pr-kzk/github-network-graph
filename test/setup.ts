@@ -117,6 +117,7 @@ function createChromeMock() {
           resolve(undefined);
         });
       }),
+      getManifest: vi.fn<() => { version: string }>(() => ({ version: '9.9.9' })),
       openOptionsPage: vi.fn<() => void>(),
       getURL: vi.fn<(path: string) => string>((path) => `github-network-graph://test-id/${path}`),
     },

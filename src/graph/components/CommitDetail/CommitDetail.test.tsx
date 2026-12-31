@@ -54,7 +54,7 @@ describe('CommitDetail', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Copy SHA' }));
 
-    expect(onCopy).toHaveBeenCalledWith(SHA);
+    expect(onCopy).toHaveBeenCalledWith(SHA, 'sha');
   });
 
   it('shows the ref badges and the full message', () => {

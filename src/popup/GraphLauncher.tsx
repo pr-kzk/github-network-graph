@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseRepoFromInput, parseRepoFromUrl, type RepoRef } from '@/graph/lib/parseUrl';
 import { openGraphTab } from '@/shared/openGraphTab';
 import { t, tWith } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 
 export function GraphLauncher() {
   const [detected, setDetected] = useState<RepoRef | null>(null);
@@ -50,6 +51,7 @@ export function GraphLauncher() {
           e.preventDefault();
           const parsed = parseRepoFromInput(manual);
           if (!parsed) {
+            trackEvent('repo_input_error', { from: 'popup' });
             setError(t('popup_launcher_input_error'));
             return;
           }
