@@ -20,12 +20,18 @@ export function useCommitSearch({
 }: UseCommitSearchArgs) {
   const [entry, setEntry] = useState({ scope, query: '' });
   const query = entry.scope === scope ? entry.query : '';
-  const setQuery = useCallback((next: string) => setEntry({ scope, query: next }), [scope]);
+  const searching = query.trim() !== '';
+  const setQuery = useCallback(
+    (next: string) => {
+      if (!searching && next.trim() !== '') trackEvent('search_used');
+      setEntry({ scope, query: next });
+    },
+    [scope, searching],
+  );
   const result = useMemo(() => searchCommits(commits, query), [commits, query]);
 
   const step = useCallback(
     (direction: 1 | -1) => {
-      trackEvent('search_used');
       const fromRow = selectedSha ? (commitBySha.get(selectedSha)?.row ?? null) : null;
       const row = stepMatchRow(result.rows, fromRow, direction);
       const target = row === null ? undefined : commits[row];

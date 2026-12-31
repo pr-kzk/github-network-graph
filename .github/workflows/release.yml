@@ -2,15 +2,47 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  detect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      unreleased: ${{ steps.version.outputs.unreleased }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          tag="v$(jq -r .version package.json)"
+          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -z "$existing" ]; then
+            echo "unreleased=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "unreleased=false" >> "$GITHUB_OUTPUT"
+            echo "$tag is already released; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  ci:
+    needs: detect
+    if: needs.detect.outputs.unreleased == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [detect, ci]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6.1.1
@@ -22,7 +54,24 @@ jobs:
       - run: pnpm package
         env:
           VITE_APTABASE_APP_KEY: ${{ secrets.VITE_APTABASE_APP_KEY }}
+      # Not a service account JSON key: it never expires, so a leak would let anyone publish.
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - run: node scripts/submit-to-store.mjs
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      # Not tagged before the submission: an existing tag would make a retry skip the release.
       - uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ needs.detect.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: releases/*.zip
           generate_release_notes: true

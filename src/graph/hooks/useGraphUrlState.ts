@@ -25,7 +25,7 @@ export function useGraphUrlState({ owner, repo, initial }: UseGraphUrlStateArgs)
   const changeMode = useCallback(
     async (next: GraphMode) => {
       if (next === mode) return;
-      trackEvent('mode_change', { mode: next });
+      trackEvent('mode_change', { mode: next, from: 'graph' });
       const saved = localStore.update('graphPrefs', { mode: next });
       setTabMode(null);
       await saved;

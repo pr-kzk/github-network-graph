@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t, tWith } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { PANEL_SURFACE } from '@/shared/ui';
 import { useActiveIndex } from '../hooks/useActiveIndex';
 import { useDismissOnOutsidePress } from '../hooks/useDismissOnOutsidePress';
@@ -48,6 +49,7 @@ export function BranchMenu({
   }
 
   function openMenu() {
+    trackEvent('branch_menu_open');
     setActiveIndex(
       Math.max(
         0,

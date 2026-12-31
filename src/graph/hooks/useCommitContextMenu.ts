@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { t } from '@/shared/i18n';
+import { trackEvent, type CopyTarget } from '@/shared/telemetry';
 import type { ContextMenuItem } from '../components/CommitContextMenu';
 import type { ViewCommit } from '../lib/transform.types';
 
@@ -10,7 +11,7 @@ type UseCommitContextMenuArgs = {
   owner: string;
   repo: string;
   onSelectSha: (sha: string) => void;
-  onCopy: (text: string) => void;
+  onCopy: (text: string, target: CopyTarget) => void;
   onCopyLink: (sha: string) => void;
 };
 
@@ -32,6 +33,7 @@ export function useCommitContextMenu({
   const [menu, setMenu] = useState<MenuState | null>(null);
 
   const openMenu = useCallback((sha: string, x: number, y: number) => {
+    trackEvent('context_menu_open');
     setMenu({ sha, x, y });
   }, []);
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -46,7 +48,10 @@ export function useCommitContextMenu({
         kind: 'item',
         id: 'open-github',
         label: t('commit_detail_action_open_github'),
-        onClick: () => window.open(commitUrl, '_blank', 'noopener'),
+        onClick: () => {
+          trackEvent('github_open', { target: 'commit' });
+          window.open(commitUrl, '_blank', 'noopener');
+        },
       },
       {
         kind: 'item',
@@ -59,19 +64,19 @@ export function useCommitContextMenu({
         kind: 'item',
         id: 'copy-sha',
         label: t('commit_detail_action_copy_sha'),
-        onClick: () => onCopy(commit.sha),
+        onClick: () => onCopy(commit.sha, 'sha'),
       },
       {
         kind: 'item',
         id: 'copy-short-sha',
         label: t('commit_detail_action_copy_short_sha'),
-        onClick: () => onCopy(commit.shortSha),
+        onClick: () => onCopy(commit.shortSha, 'short_sha'),
       },
       {
         kind: 'item',
         id: 'copy-subject',
         label: t('commit_detail_action_copy_subject'),
-        onClick: () => onCopy(commit.subject),
+        onClick: () => onCopy(commit.subject, 'subject'),
         disabled: !commit.subject,
       },
       { kind: 'separator', id: 'separator-copy' },

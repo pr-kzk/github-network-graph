@@ -1,24 +1,30 @@
 import type { RepoRef } from '@/graph/lib/parseUrl';
 import { isObject } from './errors';
 import { isSameRepo } from './storage';
+import { isPopupSource, trackEvent, type PopupSource } from './telemetry';
 
 const FOCUS_GRAPH_TAB = 'focus-graph-tab';
 
-type FocusGraphTabMessage = RepoRef & { type: typeof FOCUS_GRAPH_TAB };
+type FocusGraphTabMessage = RepoRef & { type: typeof FOCUS_GRAPH_TAB; source: PopupSource };
 
 function isFocusGraphTabMessage(message: unknown): message is FocusGraphTabMessage {
   return (
     isObject(message) &&
     message.type === FOCUS_GRAPH_TAB &&
     typeof message.owner === 'string' &&
-    typeof message.repo === 'string'
+    typeof message.repo === 'string' &&
+    isPopupSource(message.source)
   );
 }
 
 // tabs.query with a url filter would find the tab directly, but matching extension URLs there
 // is gated by the "tabs" permission, which adds a browsing-history warning at install time.
-export async function focusExistingGraphTab(owner: string, repo: string): Promise<boolean> {
-  const message: FocusGraphTabMessage = { type: FOCUS_GRAPH_TAB, owner, repo };
+export async function focusExistingGraphTab(
+  owner: string,
+  repo: string,
+  source: PopupSource,
+): Promise<boolean> {
+  const message: FocusGraphTabMessage = { type: FOCUS_GRAPH_TAB, owner, repo, source };
   try {
     return (await chrome.runtime.sendMessage(message)) === true;
   } catch {
@@ -40,6 +46,7 @@ export function answerFocusRequests(current: () => RepoRef): () => void {
   ): boolean => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!isFocusGraphTabMessage(message) || !isSameRepo(message, current())) return false;
+    trackEvent('graph_focus', { source: message.source });
     bringOwnTabToFront().then(
       () => sendResponse(true),
       () => sendResponse(false),

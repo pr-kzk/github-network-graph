@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { t, type MessageKey } from '@/shared/i18n';
 import type { GraphMode } from '@/shared/storage';
+import { trackEvent } from '@/shared/telemetry';
 import { FOCUS_RING } from '@/shared/ui';
 import { useDismissOnOutsidePress } from '../hooks/useDismissOnOutsidePress';
 import { useKeyPress } from '../hooks/useKeyPress';
@@ -59,7 +60,10 @@ export function ModeToggle({ mode, onChange }: ModeToggleProps) {
         aria-label={t('graph_mode_help_label')}
         aria-expanded={helpOpen}
         aria-controls={helpId}
-        onClick={() => setHelpOpen((open) => !open)}
+        onClick={() => {
+          if (!helpOpen) trackEvent('mode_help_open');
+          setHelpOpen(!helpOpen);
+        }}
         className={`flex size-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-300 ${FOCUS_RING} dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700`}
       >
         ?

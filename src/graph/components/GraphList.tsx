@@ -1,6 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { t, tWith } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { CommitRow, type RowHandlers } from './CommitRow';
 import { GraphCanvas } from './GraphCanvas';
 import { GraphListFooter } from './GraphListFooter';
@@ -168,7 +169,10 @@ function GraphListImpl({
                     <GraphListFooter
                       loadingMore={loadingMore}
                       olderError={olderError}
-                      onRetry={onLoadMore}
+                      onRetry={() => {
+                        trackEvent('retry', { target: 'older' });
+                        onLoadMore();
+                      }}
                       graphAreaWidth={gw}
                     />
                   ) : (

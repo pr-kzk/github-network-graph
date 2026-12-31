@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { parseRepoFromInput } from '../lib/parseUrl';
 
 type RepoFormProps = {
@@ -16,6 +17,7 @@ export function RepoForm({ onSubmit }: RepoFormProps) {
         e.preventDefault();
         const parsed = parseRepoFromInput(value);
         if (!parsed) {
+          trackEvent('repo_input_error', { from: 'prompt' });
           setError(t('graph_repoform_error'));
           return;
         }

@@ -1,6 +1,7 @@
 import type { CommitDetailError } from '../../lib/commitDetailTypes';
 import { formatClockTime } from '@/shared/format';
 import { t, tWith, type MessageKey } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { BUTTON_SECONDARY, FOCUS_RING } from '@/shared/ui';
 
 type ChangesErrorProps = {
@@ -47,7 +48,13 @@ export function ChangesError({ error, commitUrl, onRetry }: ChangesErrorProps) {
             {t('error_signin_link')}
           </a>
         ) : null}
-        <a href={commitUrl} target="_blank" rel="noreferrer" className={ACTION_CLASS}>
+        <a
+          href={commitUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent('github_open', { target: 'commit' })}
+          className={ACTION_CLASS}
+        >
           {t('commit_detail_action_open_github')}
         </a>
       </div>
