@@ -1,5 +1,6 @@
 import type { ViewCommit } from '../../lib/transform.types';
 import { t } from '@/shared/i18n';
+import { trackEvent, type CopyTarget } from '@/shared/telemetry';
 import { RefBadge } from '../RefBadge';
 import { IconButton } from './IconButton';
 import { CopyIcon, ExternalLinkIcon, LinkIcon, TextCopyIcon } from './icons';
@@ -7,7 +8,7 @@ import { CopyIcon, ExternalLinkIcon, LinkIcon, TextCopyIcon } from './icons';
 type CommitDetailHeaderProps = {
   commit: ViewCommit;
   commitUrl: string;
-  onCopy: (text: string) => void;
+  onCopy: (text: string, target: CopyTarget) => void;
   onCopyLink: (sha: string) => void;
 };
 
@@ -28,7 +29,10 @@ export function CommitDetailHeader({
       <div className="ml-auto flex items-center gap-1">
         <IconButton
           label={t('commit_detail_action_open_github')}
-          onClick={() => window.open(commitUrl, '_blank', 'noopener')}
+          onClick={() => {
+            trackEvent('github_open', { target: 'commit' });
+            window.open(commitUrl, '_blank', 'noopener');
+          }}
         >
           <ExternalLinkIcon />
         </IconButton>
@@ -38,12 +42,15 @@ export function CommitDetailHeader({
         >
           <LinkIcon />
         </IconButton>
-        <IconButton label={t('commit_detail_action_copy_sha')} onClick={() => onCopy(commit.sha)}>
+        <IconButton
+          label={t('commit_detail_action_copy_sha')}
+          onClick={() => onCopy(commit.sha, 'sha')}
+        >
           <CopyIcon />
         </IconButton>
         <IconButton
           label={t('commit_detail_action_copy_subject')}
-          onClick={() => onCopy(commit.subject)}
+          onClick={() => onCopy(commit.subject, 'subject')}
           disabled={!commit.subject}
         >
           <TextCopyIcon />

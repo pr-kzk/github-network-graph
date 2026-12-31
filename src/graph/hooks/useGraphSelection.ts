@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { t } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { findContainingRefs } from '../lib/containingRefs';
 import type { ViewCommit } from '../lib/transform.types';
 import { useChildrenIndex } from './useChildrenIndex';
@@ -49,10 +50,12 @@ export function useGraphSelection({
   );
 
   const handleNotFound = useCallback(() => {
+    trackEvent('commit_unavailable', { reason: 'not_found' });
     setSelectedSha(null);
     showToast('error', t('toast_commit_not_found'));
   }, [setSelectedSha, showToast]);
   const handleHiddenByMode = useCallback(() => {
+    trackEvent('commit_unavailable', { reason: 'hidden_by_mode' });
     setSelectedSha(null);
     showToast('error', t('toast_commit_hidden_by_mode'));
   }, [setSelectedSha, showToast]);

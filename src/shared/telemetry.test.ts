@@ -74,6 +74,40 @@ describe('when configured and enabled', () => {
     expect(trackMock).not.toHaveBeenCalled();
   });
 
+  it('labels events with the extension version', async () => {
+    await initTelemetry();
+    expect(initMock).toHaveBeenCalledWith(
+      APP_KEY,
+      expect.objectContaining({ appVersion: chrome.runtime.getManifest().version }),
+    );
+  });
+
+  it('reports an unexpected error once without its message', async () => {
+    await initTelemetry();
+    window.dispatchEvent(new ErrorEvent('error', { message: 'secret-repo exploded' }));
+    window.dispatchEvent(new ErrorEvent('error', { message: 'secret-repo exploded' }));
+    expect(trackMock.mock.calls).toEqual([
+      ['unexpected_error', { page: 'unknown', kind: 'error' }],
+    ]);
+  });
+
+  it('reports an unhandled rejection', async () => {
+    await initTelemetry();
+    window.dispatchEvent(new Event('unhandledrejection'));
+    expect(trackMock).toHaveBeenCalledWith('unexpected_error', {
+      page: 'unknown',
+      kind: 'unhandled_rejection',
+    });
+  });
+
+  it('ignores the harmless ResizeObserver loop notice', async () => {
+    await initTelemetry();
+    window.dispatchEvent(
+      new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered' }),
+    );
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
   it('records that the consent prompt has been seen', async () => {
     await markTelemetryPromptSeen();
     expect((await localStore.get('telemetry')).promptSeen).toBe(true);

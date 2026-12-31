@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { GraphMode } from '@/shared/storage';
+import { trackEvent } from '@/shared/telemetry';
 import { createGithubNetworkClient } from '../lib/networkApi';
 import { createGraphTransformer } from '../lib/graphTransformer';
 import type { GraphView } from '../lib/transform.types';
@@ -81,11 +82,12 @@ export function useGraphData({
       .then(({ meta: loadedMeta, commits, nextEnd }) => {
         if (cancelled) return;
         loadedFor.current = target;
+        if (!refreshing) trackEvent('graph_loaded');
         dispatch({ type: 'init/success', meta: loadedMeta, rawCommits: commits, nextEnd });
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        const info = reportGraphError(err, 'init');
+        const info = reportGraphError(err, refreshing ? 'refresh' : 'init');
         if (refreshing) {
           dispatch({ type: 'refresh/error' });
           onRefreshFailedRef.current?.();

@@ -10,10 +10,13 @@ export async function mountApp(app: ReactElement): Promise<void> {
   const container = document.getElementById('root');
   if (!container) throw new Error('root element not found');
 
-  void initTelemetry();
   document.documentElement.lang = chrome.i18n.getUILanguage();
 
-  await preloadLocalValues(['graphPrefs']).catch(() => undefined);
+  // Not left running in the background: events fired by the first render would be dropped.
+  await Promise.all([
+    preloadLocalValues(['graphPrefs']).catch(() => undefined),
+    initTelemetry().catch(() => undefined),
+  ]);
   const { theme } = localStoreCache.getSnapshot('graphPrefs');
   applyTheme(resolveTheme(theme, prefersDarkScheme()));
 

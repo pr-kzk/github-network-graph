@@ -18,7 +18,7 @@ describe('useCopyToClipboard', () => {
   it('confirms a successful copy', async () => {
     vi.mocked(copyToClipboard).mockResolvedValue(true);
     const { result } = renderHook(() => useCopyToClipboard(showToast));
-    await act(() => result.current('abc'));
+    await act(() => result.current('abc', 'sha'));
     expect(copyToClipboard).toHaveBeenCalledWith('abc');
     expect(showToast).toHaveBeenCalledWith('success', 'Copied');
   });
@@ -26,7 +26,7 @@ describe('useCopyToClipboard', () => {
   it('reports a failed copy as an error', async () => {
     vi.mocked(copyToClipboard).mockResolvedValue(false);
     const { result } = renderHook(() => useCopyToClipboard(showToast));
-    await act(() => result.current('abc'));
+    await act(() => result.current('abc', 'sha'));
     expect(showToast).toHaveBeenCalledWith('error', 'Copy failed');
   });
 });

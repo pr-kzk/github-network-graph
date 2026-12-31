@@ -4,6 +4,7 @@ import { formatRelativeFromMs } from '@/shared/format';
 import { useLocalValue } from '@/shared/useLocalValue';
 import { clearRecentRepos, removeRecentRepo } from '@/shared/storage';
 import { t, tWith } from '@/shared/i18n';
+import { trackEvent } from '@/shared/telemetry';
 import { FOCUS_RING_FLUSH } from '@/shared/ui';
 
 export function RecentRepos() {
@@ -23,7 +24,10 @@ export function RecentRepos() {
         </p>
         <button
           type="button"
-          onClick={() => void clearRecentRepos()}
+          onClick={() => {
+            trackEvent('recent_remove', { scope: 'all' });
+            void clearRecentRepos();
+          }}
           className={`rounded px-1.5 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100 hover:text-rose-600 ${FOCUS_RING_FLUSH} dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400`}
         >
           {t('popup_recent_clear')}
@@ -53,7 +57,10 @@ export function RecentRepos() {
                 type="button"
                 aria-label={tWith('popup_recent_remove', { repo: name })}
                 title={tWith('popup_recent_remove', { repo: name })}
-                onClick={() => void removeRecentRepo(entry.owner, entry.repo)}
+                onClick={() => {
+                  trackEvent('recent_remove', { scope: 'one' });
+                  void removeRecentRepo(entry.owner, entry.repo);
+                }}
                 className={`mr-1 shrink-0 rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-rose-600 ${FOCUS_RING_FLUSH} dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-rose-400`}
               >
                 <svg
