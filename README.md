@@ -40,7 +40,7 @@ To try it locally, load the built `dist/` folder as an unpacked extension (see [
 
 ### From the Chrome Web Store
 
-Coming soon — the published URL will be added here after the first release.
+[Git Graph for GitHub](https://chromewebstore.google.com/detail/git-graph-for-github/aefcglaagejjdkamokohaboigidhilcn)
 
 ### From source
 
@@ -101,6 +101,17 @@ Adding a new locale: create `public/_locales/<code>/messages.json` with the same
 | `pnpm package`                      | Build prod + zip into `releases/`          |
 
 Stack: Vite + React + TypeScript + Tailwind CSS + `@crxjs/vite-plugin`, linted with Oxlint and formatted with Oxfmt. Versions live in [`package.json`](./package.json).
+
+### Releasing
+
+1. On `develop`, run `pnpm release` (patch), `pnpm release minor` or `pnpm release major`, and commit the change.
+2. Merge `develop` into `main`.
+
+When `main` receives a version that has no `v*` tag yet, [`release.yml`](./.github/workflows/release.yml) runs CI, submits the package for Chrome Web Store review, and creates the tag and GitHub Release. The store publishes the update once the review passes. Pushes that leave the version unchanged release nothing.
+
+If another version is still in review, the workflow fails without touching it; re-run the workflow after that version is published. The store description, screenshots and privacy answers are updated by hand in the dashboard.
+
+The workflow needs these repository variables: `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
 
 ## Project layout
 
