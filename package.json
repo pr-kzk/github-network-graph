@@ -17,7 +17,7 @@
     "test:cov": "vitest run --coverage",
     "package": "pnpm build:prod && node scripts/package.mjs",
     "clean": "rimraf dist releases",
-    "release": "pnpm version patch && git push --follow-tags",
+    "release": "node scripts/bump-version.mjs",
     "lint:fix": "oxlint --fix",
     "format:check": "oxfmt --check"
   },
